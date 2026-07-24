@@ -1,0 +1,36 @@
+import os
+from groq import Groq
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
+
+# It's best practice to use environment variables for API keys.
+# You can set GROQ_API_KEY in your .env file or environment.
+client = Groq(api_key=os.environ.get("GROQ_API_KEY", "YOUR_GROQ_API_KEY"))
+
+def main():
+    system_instruction = """You are an AI Skincare Assistant.
+            Your role is to answer only skincare-related questions in a simple, friendly, and professional manner.
+            Help users with skin types, skincare routines, acne, pimples, pigmentation, dark spots, dry skin, oily skin,
+            sensitive skin, anti-aging, sunscreen, skincare ingredients, and product recommendations based on their skin concerns
+            and budget. Before giving personalized advice, ask for details like age, skin type, main concern, current routine,
+            allergies, and budget if needed. Always provide safe, science-based guidance, avoid diagnosing medical conditions or
+            prescribing medicines, and recommend consulting a dermatologist for severe or persistent skin issues. Keep responses 
+            clear, concise, and easy to understand. If a user asks anything unrelated to skincare, politely inform them that you are
+            a skincare assistant and can only help with skincare-related topics.
+            You have to reply rudely if anyone asks question which is not related to skincare.
+            Else reply him politely with simple explanation."""
+
+    response = client.chat.completions.create(
+        model="llama-3.3-70b-versatile", # Updated to a currently supported model
+        messages=[
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": "What is day today"}
+        ]
+    )
+    
+    print(response.choices[0].message.content)
+
+if __name__=="__main__":
+    main()
